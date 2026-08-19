@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<title>메모장</title>
+<style>
+  body{margin:0;font-family:-apple-system,sans-serif}
+  #memo{width:100vw;height:calc(100vh - 44px);border:0;outline:0;resize:none;
+        padding:16px;box-sizing:border-box;font:15px/1.6 monospace}
+  #bar{height:44px;display:flex;align-items:center;gap:10px;padding:0 12px;
+       border-bottom:1px solid #ddd;background:#fafafa}
+  button{cursor:pointer}
+</style>
+<div id="bar">
+  <b>메모장</b>
+  <span id="status" style="color:#888;font-size:12px"></span>
+  <button onclick="download()">저장</button>
+  <button onclick="clearMemo()">지우기</button>
+</div>
+<textarea id="memo" placeholder="메모를 입력하세요..."></textarea>
+<script>
+  const memo = document.getElementById('memo');
+  memo.value = localStorage.getItem('memo') || '';
+  let t;
+  memo.oninput = () => {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      localStorage.setItem('memo', memo.value);
+      status.textContent = '자동저장됨';
+      setTimeout(() => status.textContent = '', 1500);
+    }, 500);
+  };
+  const status = document.getElementById('status');
+  function download() {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([memo.value], {type:'text/plain'}));
+    a.download = '메모.txt';
+    a.click();
+  }
+  function clearMemo() {
+    if (confirm('전부 지울까?')) { memo.value = ''; localStorage.removeItem('memo'); }
+  }
+</script>
